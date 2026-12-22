@@ -172,4 +172,3 @@ This project makes use of LLMs for code and documentation.
 
 The contents of this repo are released under the
 [Lone Dynamics Open License](LICENSE.md).
-# tidepool
