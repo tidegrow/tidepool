@@ -108,6 +108,11 @@ controller is needed.
 
 ## How it works
 
+![Animation of one flood and drain cycle](renders/how_it_works.gif)
+
+*One cycle, sped up. Water levels come from the simulator at 400 L/h; the
+section is schematic.*
+
 **Rim.** An inner leg sits 0.3 mm off the bucket wall, the bucket's top edge
 nests in a 45° peak, and a 24 mm lip reaches down over the band. The arch in
 the lip clears the handle pivot.
