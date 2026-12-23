@@ -469,42 +469,46 @@ module lid() {
 grid_t = 2;
 grid_slot = 5;        // slot width (roots go through, pellets stay on top)
 grid_bar = 3;
-grid_leg_d = 6;
+grid_clear = 0.7;     // gap to the walls, and to the lid ledge on the way in
+// legs as [along, across] the diagonal: clear of the fixture, weep holes and overflow pipe
+grid_legs = [for (l = [[30, 12], [64, 36], [76, 12]], m = [-1, 1]) [l[0], m * l[1]]];
 jet_block = false;    // pump quad grid: solid cap with a skirt over the flood fixture
 jet_cap_d = 34;       // cap diameter (outside of the skirt)
 jet_skirt_t = 1.6;
 jet_skirt_z = 6;      // skirt bottom above the floor bottom: clears the fixture flange
 
 module grid(jet = jet_block) {
-    // rests on the shelf ledge, plus three legs to the floor; slots run
-    // across the quad at 45 degrees so every bar spans the shortest way
-    rr = cav_at(z_shelf) - 0.4;
+    // Drops in past the lid ledge, so along the seams it is narrower than the
+    // shelf: it rests on the shelf along the rim side and on six legs. Slots
+    // run along the quad's diagonal, two cross bars tie them together.
+    rr = cav_at(z_shelf) - grid_clear;
+    e0 = max(shelf_w, ledge_w) + grid_clear;       // inset from the seam walls
     p = grid_slot + grid_bar;
     difference() {
         union() {
             linear_extrude(grid_t) difference() {
                 union() {
                     difference() {
-                        sector2d(rr, 0.4);
+                        sector2d(rr + e0, e0);
                         intersection() {
-                            sector2d(rr - 3, 0.4 + 3);    // 3 mm frame all round
+                            sector2d(rr + e0, e0 + 3);     // 3 mm frame all round (the inset applies to the arc too)
                             rotate(-45) for (i = [-ceil(rr / p):ceil(rr / p)])
                                 translate([i * p - grid_slot / 2, 0]) square([grid_slot, 2 * rr]);
                         }
                     }
-                    // the frame continues round every cutout, so no bar ends loose
                     intersection() {
-                        sector2d(rr, 0.4);
-                        offset(delta = 3) grid_cuts2d();
+                        sector2d(rr + e0, e0);
+                        union() {
+                            // the frame continues round every cutout, so no bar ends loose
+                            offset(delta = 3) grid_cuts2d();
+                            for (u = [30, 76]) rotate(45) translate([u - 1.5, -big / 2]) square([3, big]);
+                            for (l = grid_legs) rotate(45) translate(l) circle(d = 15, $fn = 48);
+                        }
                     }
                 }
                 grid_cuts2d();
             }
-            for (f = [0.35, 0.75])
-                for (a = [15, 75])
-                    if (!(f == 0.35 && a == 15))
-                        translate([f * rr * cos(a), f * rr * sin(a), 0])
-                            cylinder(d = grid_leg_d, h = shelf_z + grid_t);
+            for (l = grid_legs) rotate([0, 0, 45]) translate([l[0], l[1], 0]) grid_leg();
             // jet blocker: a solid cap over the flood fixture and a skirt round
             // it, so a jet from a cracked or loose fixture hits plastic and
             // runs back down. Printed legs up, so the skirt prints upward.
@@ -517,11 +521,22 @@ module grid(jet = jet_block) {
     }
 }
 
+// a cross of two ribs on a solid pad: wide at the root, where a round pin
+// snaps off along a layer line
+module grid_leg() {
+    h = z_shelf - floor_t;
+    for (a = [0, 90]) rotate([0, 0, a]) hull() {
+        translate([-6.5, -1.2, grid_t - 0.5]) cube([13, 2.4, 1]);
+        translate([-4, -1.2, grid_t + h - 1]) cube([8, 2.4, 1]);
+    }
+    translate([0, 0, grid_t]) cylinder(d1 = 12, d2 = 4, h = 4, $fn = 32);
+}
+
 // what the grid must clear: the standpipe and its web to the corner, and the
 // cable housing (both sides: the grid flips over)
 module grid_cuts2d() {
     hull() {
-        translate(standpipe_pos) circle(d = standpipe_d + 1.5, $fn = 64);
+        translate(standpipe_pos) circle(d = standpipe_d + 2 * grid_clear + 0.6, $fn = 64);
         translate([-1, -1]) square(1);
     }
     for (a = [cable_ang, 90 - cable_ang])

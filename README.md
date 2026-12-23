@@ -13,7 +13,7 @@ bucket's rim, flood together from one pump and drain back into the bucket.
 - The quads cover the bucket and overlap at the seams to keep light out.
 
 **Status:** the 5 L quads and fixtures have been printed and tested on one
-bucket. The grids and lid have not been printed yet. The 10 L preset is
+bucket. The current grids and the lid have not been printed yet. The 10 L preset is
 untested: its rim has not been measured. The picture is a render, and its
 light and Pillars are a concept that is not in this repo.
 
@@ -28,8 +28,8 @@ STLs for the 5 L bucket are in [`stl/`](stl), already in print orientation.
 | `drain_fixture` | 3 | Drain with root guard, 4 mm orifice | 33 min | 4 g |
 | `fixture_nut` | 4 | Clamps a fixture from below. **Left-hand thread** | 14 min | 2 g |
 | `fixture_gasket` | optional | Seal under a fixture's flange, in TPU | 2 min | 0.3 g |
-| `grid` | 3 | Shelf for peat pellets | 1 h 04 min | 10 g |
-| `grid_jet` | 1 | Grid for the pump quad, solid above the pump inlet | 1 h 18 min | 13 g |
+| `grid` | 3 | Shelf for peat pellets | 1 h 37 min | 14 g |
+| `grid_jet` | 1 | Grid for the pump quad, solid above the pump inlet | 1 h 53 min | 17 g |
 | `lid` | 4 | Instead of a grid: holds two 38 mm net pots | 57 min | 15 g |
 | `hatch_plug` | 3 | Closes an unused cable hatch | 5 min | 1 g |
 | `hatch_plug_cable` | 1 | Fills the hatch below the pump cable | 5 min | 1 g |

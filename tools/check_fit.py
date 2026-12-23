@@ -51,6 +51,8 @@ def main(bucket="5L"):
         rows += [("lid vs quad 0", overlap(lid, quads[0])), ("grid vs quad 0", overlap(grid, quads[0])),
                  ("jet grid vs quad 0", overlap(grid_jet, quads[0])),
                  ("jet grid vs flood", overlap(grid_jet, flood)),
+                 ("grid vs drain", overlap(grid, drain)),
+                 ("grid vs flood", overlap(grid, flood)),
                  ("flood vs quad 0", overlap(flood, quads[0])),
                  ("drain vs quad 0", overlap(drain, quads[0])),
                  ("nut vs flood thread", overlap(nut, flood)),
@@ -59,6 +61,17 @@ def main(bucket="5L"):
             bad = v > 1
             ok &= not bad
             print(f"  {name:22} {v:8.1f} mm3   {'OVERLAP' if bad else 'ok'}")
+        # everything that drops into a quad must also get there: past the lid
+        # ledge, the overflow pipe and the cable housing
+        for item in ("grid", "grid_jet", "lid"):
+            m = export(tmp, bucket, item, q=0, lift=0.05)
+            worst = 0.0
+            for dz in range(0, 45):
+                up = m.copy()
+                up.apply_translation([0, 0, dz])
+                worst = max(worst, overlap(up, quads[0]))
+            ok &= worst <= 1
+            print(f"  {item + ' dropping in':22} {worst:8.1f} mm3   {'BLOCKED' if worst > 1 else 'ok'}")
         worst = 0.0
         for dz in (2, 6, 12, 20, 30, 45, 60):
             lifted = export(tmp, bucket, "quad", q=0, lift=dz)
